@@ -265,6 +265,26 @@ async function getTopPlayers(players) {
   }
 }
 
+async function getTournamentScore(players){
+  var topScore = -1;
+  var topPlayer = "";
+  try{
+    var cursor = players.find();
+    for await (var doc of cursor){
+      if (doc != null && doc.player != undefined){
+        var score = doc.player.playsPVP*2 + doc.player.playsBots;
+        if (score > topScore){
+          topScore = score;
+          topPlayer = doc.user.dname;
+        }
+      }
+    }
+    console.log(`${topPlayer} has the most score with a score of ${topScore}`);
+  } catch (err) {
+    console.log(err);
+  }
+}
+
 async function getGlobalChampionStats(champions) {
   try {
     let globalStats = await champions.find({}).toArray();
@@ -329,7 +349,7 @@ mongoClient.connect((err) => {
 
   loadIcons();
 
-  const playerCollection = mongoClient.db('openatbp').collection('users2');
+  const playerCollection = mongoClient.db('openatbp').collection('users');
   const champCollection = mongoClient.db('openatbp').collection('champions');
   //TODO: Put all the testing commands into a separate file
 
@@ -339,6 +359,7 @@ mongoClient.connect((err) => {
   //addChampData(champCollection);
   //wipePlayerData(playerCollection);
   //addEarlyAccess(playerCollection);
+  getTournamentScore(playerCollection);
 
   if (
     !fs.existsSync('static/crossdomain.xml') ||
