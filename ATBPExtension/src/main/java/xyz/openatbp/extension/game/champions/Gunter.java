@@ -126,18 +126,6 @@ public class Gunter extends UserActor {
                 PathFinder pf = rh.getPathFinder();
 
                 Point2D dashPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
-                ExtensionCommands.createWorldFX(
-                        getParentExt(),
-                        getRoom(),
-                        "t2" + Math.random(),
-                        "gnome_b",
-                        "gnome1" + Math.random(),
-                        4000,
-                        (float) dashPoint.getX(),
-                        (float) dashPoint.getY(),
-                        false,
-                        0,
-                        0.f);
 
                 double time = location.distance(dashPoint) / DEFAULT_DASH_SPEED;
                 qTime = (int) (time * 1000);
