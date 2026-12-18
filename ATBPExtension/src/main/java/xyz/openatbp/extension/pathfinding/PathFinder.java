@@ -181,6 +181,8 @@ public class PathFinder {
     }
 
     public Point2D getDashPoint(Actor player, Line2D movementLine) {
+        if (!isPointInsideObstacle(movementLine.getP2()) && isPointInsideMap(movementLine.getP2()))
+            return movementLine.getP2();
         Obstacle intersectingObstacle = getIntersectingObstacle(movementLine);
         if (intersectingObstacle != null) {
             List<Line2D> vectorLines = intersectingObstacle.getEdges();
@@ -245,6 +247,8 @@ public class PathFinder {
                         movementLine.getP1(), movementLine.getP2());
             }
         }
+        if (!isPointInsideMap(movementLine.getP2()) || isPointInsideObstacle(movementLine.getP2()))
+            return getNonObstaclePointOrIntersection(movementLine.getP1(), movementLine.getP2());
         // Console.logWarning("Final return");
         return movementLine.getP2();
     }

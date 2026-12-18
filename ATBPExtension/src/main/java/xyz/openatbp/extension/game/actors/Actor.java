@@ -726,7 +726,6 @@ public abstract class Actor {
         if ((movementState == MovementState.LEAPING || movementState == MovementState.DASHING)
                 && !movePointsToDest.isEmpty()) {
             movePointsToDest.clear();
-            if (this.actorType == ActorType.PLAYER) Console.log("Test" + activeDash.getDest());
             movePointsToDest.add(activeDash.getDest());
         }
         // if (this.actorType == ActorType.PLAYER) Console.logWarning(movePointsToDest);
@@ -864,18 +863,6 @@ public abstract class Actor {
             // pick a new visual target and redirect the client
             if (movePointsIndex > visualTargetIndex) {
                 visualTargetIndex = findVisualTargetIndex();
-                ExtensionCommands.createWorldFX(
-                        getParentExt(),
-                        getRoom(),
-                        "test1" + Math.random(),
-                        "ironowl_a",
-                        "owl" + Math.random(),
-                        4000,
-                        (float) movePointsToDest.get(visualTargetIndex).getX(),
-                        (float) movePointsToDest.get(visualTargetIndex).getY(),
-                        false,
-                        1,
-                        0f);
                 if (this.actorType == ActorType.PLAYER) Console.logWarning("Movement update");
                 ExtensionCommands.moveActor(
                         parentExt,
