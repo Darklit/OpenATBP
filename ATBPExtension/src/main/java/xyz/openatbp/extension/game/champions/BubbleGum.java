@@ -2,6 +2,7 @@ package xyz.openatbp.extension.game.champions;
 
 import static xyz.openatbp.extension.game.effects.EffectManager.DEFAULT_KNOCKBACK_SPEED;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -344,7 +345,8 @@ public class BubbleGum extends UserActor {
                         RoomHandler rh = parentExt.getRoomHandler(room.getName());
                         PathFinder pf = rh.getPathFinder();
 
-                        Point2D leapLoc = pf.getNonObstaclePointOrIntersection(location, initLeap);
+                        Point2D leapLoc =
+                                pf.getDashPoint(this, new Line2D.Float(location, initLeap));
 
                         DashContext ctx =
                                 new DashContext.Builder(location, leapLoc, DEFAULT_KNOCKBACK_SPEED)

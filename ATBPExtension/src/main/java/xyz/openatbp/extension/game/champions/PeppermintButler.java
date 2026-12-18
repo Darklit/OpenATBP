@@ -1,5 +1,6 @@
 package xyz.openatbp.extension.game.champions;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -144,7 +145,7 @@ public class PeppermintButler extends UserActor {
             RoomHandler rh = parentExt.getRoomHandler(room.getName());
             PathFinder pf = rh.getPathFinder();
 
-            dashDestination = pf.getNonObstaclePointOrIntersection(location, dashDestination);
+            dashDestination = pf.getDashPoint(this, new Line2D.Float(location, dashDestination));
             double time = location.distance(dashDestination) / W_SPEED;
             dashDurationMs = (int) (time * 1000);
 

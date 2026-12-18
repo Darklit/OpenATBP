@@ -2,6 +2,7 @@ package xyz.openatbp.extension.game.champions;
 
 import static xyz.openatbp.extension.game.effects.EffectManager.DEFAULT_KNOCKBACK_SPEED;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.util.List;
 
@@ -201,7 +202,7 @@ public class Billy extends UserActor {
                 RoomHandler rh = this.parentExt.getRoomHandler(this.room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D leapDest = pf.getNonObstaclePointOrIntersection(location, dest);
+                Point2D leapDest = pf.getDashPoint(this, new Line2D.Float(location, dest));
 
                 wLeapDuration = (int) ((location.distance(leapDest) / W_LEAP_SPEED) * 1000);
 

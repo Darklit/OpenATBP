@@ -1,5 +1,6 @@
 package xyz.openatbp.extension.game.champions;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.util.HashMap;
 import java.util.List;
@@ -322,7 +323,7 @@ public class CinnamonBun extends UserActor {
                 Point2D leapDest =
                         Champion.createLineTowards(location, dest, W_SPELL_RANGE).getP2();
 
-                Point2D leapPoint = pf.getNonObstaclePointOrIntersection(location, leapDest);
+                Point2D leapPoint = pf.getDashPoint(this, new Line2D.Float(location, leapDest));
                 double time = location.distance(leapPoint) / W_DASH_SPEED;
                 int wTime = (int) (time * 1000);
 

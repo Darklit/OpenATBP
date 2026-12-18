@@ -294,7 +294,7 @@ public class Finn extends UserActor {
                 RoomHandler rh = this.parentExt.getRoomHandler(this.room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D dashEndPoint = pf.getIntersectionPoint(location, dest);
+                Point2D dashEndPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
 
                 float distance = (float) location.distance(dashEndPoint);
                 wDuration = (int) ((distance / DEFAULT_DASH_SPEED) * 1000);

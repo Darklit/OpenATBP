@@ -187,7 +187,7 @@ public class MagicMan extends UserActor {
                         Point2D endLocation =
                                 Champion.createLineTowards(this.wLocation, dest, 100f).getP2();
 
-                        this.wDest = pf.getIntersectionPoint(location, endLocation);
+                        this.wDest = pf.getNonObstaclePointOrIntersection(location, endLocation);
 
                         magicManClone = new MagicManClone(wLocation);
                         handler.addCompanion(this.magicManClone);
@@ -227,7 +227,7 @@ public class MagicMan extends UserActor {
                 RoomHandler rh = parentExt.getRoomHandler(room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D initialEndPoint = pf.getIntersectionPoint(location, dest);
+                Point2D initialEndPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
 
                 eDashTime = (int) ((location.distance(initialEndPoint) / E_DASH_SPEED) * 1000);
 

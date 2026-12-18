@@ -1,5 +1,6 @@
 package xyz.openatbp.extension.game.champions;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 
@@ -244,7 +245,7 @@ public class Fionna extends UserActor {
                     RoomHandler rh = parentExt.getRoomHandler(room.getName());
                     PathFinder pf = rh.getPathFinder();
 
-                    Point2D dashPoint = pf.getIntersectionPoint(location, dest);
+                    Point2D dashPoint = pf.getDashPoint(this, new Line2D.Float(location, dest));
                     double time = location.distance(dashPoint) / Q_DASH_SPEED;
                     this.qTime = (int) (time * 1000);
 

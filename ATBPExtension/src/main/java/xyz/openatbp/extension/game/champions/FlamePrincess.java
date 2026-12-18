@@ -369,7 +369,8 @@ public class FlamePrincess extends UserActor {
                     RoomHandler rh = parentExt.getRoomHandler(room.getName());
                     PathFinder pathFinder = rh.getPathFinder();
 
-                    Point2D dashPoint = pathFinder.getIntersectionPoint(location, dest);
+                    Point2D dashPoint =
+                            pathFinder.getDashPoint(this, new Line2D.Float(location, dest));
 
                     double time = location.distance(dashPoint) / E_DASH_SPEED;
                     dashTime = (int) (time * 1000);

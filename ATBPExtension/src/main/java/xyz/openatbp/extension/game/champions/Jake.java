@@ -413,7 +413,8 @@ public class Jake extends UserActor {
             RoomHandler rh = parentExt.getRoomHandler(room.getName());
             PathFinder pf = rh.getPathFinder();
 
-            Point2D initialPullPoint = pf.getIntersectionPoint(victim.getLocation(), jakeLocation);
+            Point2D initialPullPoint =
+                    pf.getNonObstaclePointOrIntersection(victim.getLocation(), jakeLocation);
             Point2D finalPullPoint =
                     pf.getStoppingPoint(
                             victim.getLocation(), initialPullPoint, Q_VICTIM_SEPARATION);

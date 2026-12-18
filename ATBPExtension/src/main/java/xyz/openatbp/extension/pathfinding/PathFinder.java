@@ -10,6 +10,7 @@ import com.smartfoxserver.v2.entities.Room;
 import xyz.openatbp.extension.ATBPExtension;
 import xyz.openatbp.extension.ExtensionCommands;
 import xyz.openatbp.extension.game.Champion;
+import xyz.openatbp.extension.game.actors.Actor;
 
 public class PathFinder {
     public static final double SMOOTH_ANGLE_DEG = 3.0;
@@ -107,16 +108,15 @@ public class PathFinder {
         return mapArea.contains(point);
     }
 
-    public boolean lineIntersectsObstacle(Point2D start, Point2D dest) {
-        Line2D line = new Line2D.Float(start, dest);
+    public Obstacle getIntersectingObstacle(Line2D movementLine) {
         for (Obstacle obs : obstacleList) {
             for (Line2D edge : obs.getEdges()) {
-                if (edge.intersectsLine(line)) {
-                    return true;
+                if (edge.intersectsLine(movementLine)) {
+                    return obs;
                 }
             }
         }
-        return false;
+        return null;
     }
 
     public boolean isPointInsideObstacle(Point2D point) {
@@ -126,6 +126,127 @@ public class PathFinder {
             }
         }
         return false;
+    }
+
+    public static Line2D findClosestLine(Line2D movementLine, List<Line2D> lines) {
+        Line2D closestLine = null;
+        double closestLineDist = 1000;
+        for (Line2D line : lines) {
+            if (line.getP1().distance(movementLine.getP1()) < closestLineDist
+                    && (movementLine.intersectsLine(line)
+                            || extendLine(
+                                            new Line2D.Float(
+                                                    movementLine.getP2(), movementLine.getP1()),
+                                            10f)
+                                    .intersectsLine(line))) {
+                closestLineDist = line.getP1().distance(movementLine.getP1());
+                closestLine = line;
+            }
+        }
+        return closestLine;
+    }
+
+    public static Line2D extendLine(Line2D projectileLine, float distance) {
+        double angle =
+                Math.atan2(
+                        projectileLine.getY2() - projectileLine.getY1(),
+                        projectileLine.getX2() - projectileLine.getX1());
+        double extendedX = projectileLine.getX2() + distance * Math.cos(angle);
+        double extendedY = projectileLine.getY2() + distance * Math.sin(angle);
+        return new Line2D.Double(projectileLine.getP1(), new Point2D.Double(extendedX, extendedY));
+    }
+
+    public static Point2D[] findAllPoints(Line2D line) { // Finds all points within a line
+        if (line == null) return null;
+        int arrayLength =
+                (int) (line.getP1().distance(line.getP2()))
+                        * 30; // Longer movement have more precision when checking collisions
+        if (arrayLength < 8) arrayLength = 8;
+        Point2D[] points = new Point2D[arrayLength];
+        float slope =
+                (float)
+                        ((line.getP2().getY() - line.getP1().getY())
+                                / (line.getP2().getX() - line.getP1().getX()));
+        float intercept = (float) (line.getP2().getY() - (slope * line.getP2().getX()));
+        float distance = (float) (line.getX2() - line.getX1());
+        int pValue = 0;
+        for (int i = 0; i < points.length; i++) { // Finds the points on the line based on distance
+            float x = (float) line.getP1().getX() + ((distance / points.length) * i);
+            float y = slope * x + intercept;
+            Point2D point = new Point2D.Float(x, y);
+            points[pValue] = point;
+            pValue++;
+        }
+        return points;
+    }
+
+    public Point2D getDashPoint(Actor player, Line2D movementLine) {
+        Obstacle intersectingObstacle = getIntersectingObstacle(movementLine);
+        if (intersectingObstacle != null) {
+            List<Line2D> vectorLines = intersectingObstacle.getEdges();
+            Line2D closestLine =
+                    findClosestLine(
+                            new Line2D.Float(movementLine.getP2(), movementLine.getP1()),
+                            vectorLines);
+            if (closestLine == null) {
+                // Console.logWarning("Return 1");
+                return getNonObstaclePointOrIntersection(
+                        movementLine.getP1(), movementLine.getP2());
+            }
+
+            if (closestLine.getP1().distance(player.getLocation()) > 5
+                    && (player.getAvatar().contains("finn")
+                            || player.getAvatar().contains("flame")))
+                closestLine = findClosestLine(movementLine, vectorLines);
+            Line2D checkLine = extendLine(movementLine, 10f);
+            Point2D intPoint = getIntersectionPoint(checkLine, closestLine);
+            if (intPoint != null) {
+                /*
+                ExtensionCommands.createWorldFX(
+                        player.getParentExt(),
+                        player.getRoom(),
+                        "t" + Math.random(),
+                        "gnome_c",
+                        "gnome2" + Math.random(),
+                        4000,
+                        (float) intPoint.getX(),
+                        (float) intPoint.getY(),
+                        false,
+                        0,
+                        0.f);
+
+                 */
+                if (!isPointInsideMap(intPoint)) {
+                    Point2D wallPoint =
+                            getMapEdgeIntersectionPoint(movementLine.getP1(), movementLine.getP2());
+                    if (wallPoint != null) {
+                        // Console.logWarning("Return 2");
+                        return wallPoint;
+                    }
+                }
+                if (!isPointInsideObstacle(intPoint)) {
+                    // Console.logWarning("Return 3");
+                    return intPoint;
+                }
+
+                Point2D[] movementPoints = findAllPoints(checkLine);
+                boolean pastPoint = false;
+                for (Point2D movePoint : movementPoints) {
+                    if (movePoint.distance(intPoint) <= 0.5) pastPoint = true;
+                    if (pastPoint
+                            && !isPointInsideObstacle(movePoint)
+                            && !isPointInsideObstacle(movePoint)) {
+                        // Console.logWarning("Return 4");
+                        return movePoint;
+                    }
+                }
+                // Console.logWarning("Return 5");
+                return getNonObstaclePointOrIntersection(
+                        movementLine.getP1(), movementLine.getP2());
+            }
+        }
+        // Console.logWarning("Final return");
+        return movementLine.getP2();
     }
 
     public Point2D getIntersectionPoint(Point2D start, Point2D end) {
@@ -236,6 +357,7 @@ public class PathFinder {
                 movePointsToDest.addAll(movePoints);
             }
         }
+        if (movePointsToDest.isEmpty()) movePointsToDest.add(end);
         return movePointsToDest;
     }
 

@@ -4,6 +4,7 @@ import static xyz.openatbp.extension.game.actors.Tower.TOWER_ATTACK_RANGE;
 import static xyz.openatbp.extension.game.actors.UserActor.*;
 import static xyz.openatbp.extension.game.effects.EffectManager.FEAR_MOVING_DISTANCE;
 
+import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.util.*;
@@ -505,7 +506,7 @@ public abstract class Actor {
         totalMoveTimeMs = 0;
         visualTargetIndex = 0;
         lastSyncedMoveSpeed = -1f;
-
+        if (this.actorType == ActorType.PLAYER) Console.logWarning("Stop Moving");
         ExtensionCommands.moveActor(
                 parentExt, room, id, location, location, getEffectiveMoveSpeed(), false);
     }
@@ -520,19 +521,23 @@ public abstract class Actor {
 
         RoomHandler rh = parentExt.getRoomHandler(room.getName());
 
-        Point2D dashEndPoint;
-        switch (movementState) {
-            case LEAPING:
-                dashEndPoint =
-                        rh.getPathFinder()
-                                .getNonObstaclePointOrIntersection(location, ctx.getDest());
-                break;
+        Point2D dashEndPoint =
+                rh.getPathFinder().getDashPoint(this, new Line2D.Float(location, ctx.getDest()));
+        /*
+        ExtensionCommands.createWorldFX(
+                getParentExt(),
+                getRoom(),
+                "t3" + Math.random(),
+                "gnome_a",
+                "gnome3" + Math.random(),
+                4000,
+                (float) dashEndPoint.getX(),
+                (float) dashEndPoint.getY(),
+                false,
+                0,
+                0.f);
 
-            default:
-                dashEndPoint = rh.getPathFinder().getIntersectionPoint(location, ctx.getDest());
-                break;
-        }
-
+         */
         activeDash.setDest(dashEndPoint);
 
         int timeMs = (int) ((location.distance(dashEndPoint) / ctx.getSpeed()) * 1000);
@@ -574,6 +579,7 @@ public abstract class Actor {
     public void teleport(Point2D destination) {
         stopMoving();
         setLocation(destination);
+        if (this.actorType == ActorType.PLAYER) Console.logWarning("Teleport");
         ExtensionCommands.moveActor(parentExt, room, id, location, location, TELEPORT_SPEED, true);
     }
 
@@ -694,7 +700,7 @@ public abstract class Actor {
         elapsedMoveTimeMs = (long) (progress * totalMoveTimeMs);
 
         lastSyncedMoveSpeed = getEffectiveMoveSpeed();
-
+        if (this.actorType == ActorType.PLAYER) Console.logWarning("Resync");
         ExtensionCommands.moveActor(
                 parentExt,
                 room,
@@ -717,12 +723,13 @@ public abstract class Actor {
 
         movePointsToDest = pF.getMovePointsToDest(location, endPoint);
 
-        if (movementState == MovementState.LEAPING
-                && !movePointsToDest.isEmpty()
-                && activeDash != null) {
+        if ((movementState == MovementState.LEAPING || movementState == MovementState.DASHING)
+                && !movePointsToDest.isEmpty()) {
             movePointsToDest.clear();
+            if (this.actorType == ActorType.PLAYER) Console.log("Test" + activeDash.getDest());
             movePointsToDest.add(activeDash.getDest());
         }
+        // if (this.actorType == ActorType.PLAYER) Console.logWarning(movePointsToDest);
 
         /*if (movePointsToDest.size() > 1) {
             for (Point2D p : movePointsToDest) {
@@ -754,7 +761,9 @@ public abstract class Actor {
                     false,
                     team,
                     0f);
-        }*/
+        }
+
+         */
 
         movePointsIndex = 0;
         elapsedMoveTimeMs = 0;
@@ -786,6 +795,22 @@ public abstract class Actor {
         // tell the client to go to roughly collinear point
         // instead of the immediate next waypoint
         visualTargetIndex = findVisualTargetIndex();
+        /*
+        ExtensionCommands.createWorldFX(
+                getParentExt(),
+                getRoom(),
+                "t" + Math.random(),
+                "ironowl_c",
+                "gnome34" + Math.random(),
+                40000,
+                (float) movePointsToDest.get(visualTargetIndex).getX(),
+                (float) movePointsToDest.get(visualTargetIndex).getY(),
+                false,
+                1,
+                0.f);
+        if (this.actorType == ActorType.PLAYER) Console.logWarning("Start moveTo");
+
+         */
         ExtensionCommands.moveActor(
                 parentExt,
                 room,
@@ -839,6 +864,19 @@ public abstract class Actor {
             // pick a new visual target and redirect the client
             if (movePointsIndex > visualTargetIndex) {
                 visualTargetIndex = findVisualTargetIndex();
+                ExtensionCommands.createWorldFX(
+                        getParentExt(),
+                        getRoom(),
+                        "test1" + Math.random(),
+                        "ironowl_a",
+                        "owl" + Math.random(),
+                        4000,
+                        (float) movePointsToDest.get(visualTargetIndex).getX(),
+                        (float) movePointsToDest.get(visualTargetIndex).getY(),
+                        false,
+                        1,
+                        0f);
+                if (this.actorType == ActorType.PLAYER) Console.logWarning("Movement update");
                 ExtensionCommands.moveActor(
                         parentExt,
                         room,

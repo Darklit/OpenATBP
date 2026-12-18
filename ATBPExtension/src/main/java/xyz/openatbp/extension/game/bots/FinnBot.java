@@ -227,7 +227,7 @@ public class FinnBot extends Bot {
         RoomHandler rh = this.parentExt.getRoomHandler(this.room.getName());
         PathFinder pf = rh.getPathFinder();
 
-        Point2D dashEndPoint = pf.getIntersectionPoint(location, destination);
+        Point2D dashEndPoint = pf.getNonObstaclePointOrIntersection(location, destination);
 
         float distance = (float) location.distance(dashEndPoint);
         int wDuration = (int) ((distance / DEFAULT_DASH_SPEED) * 1000);

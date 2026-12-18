@@ -224,7 +224,7 @@ public class ChooseGoose extends UserActor {
                 RoomHandler rh = parentExt.getRoomHandler(room.getName());
                 PathFinder pf = rh.getPathFinder();
 
-                Point2D leapDest = pf.getNonObstaclePointOrIntersection(location, dest);
+                Point2D leapDest = pf.getDashPoint(this, new Line2D.Float(location, dest));
                 double time = location.distance(leapDest) / W_JUMP_SPEED;
                 int wTime = (int) (time * 1000);
 
