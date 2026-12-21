@@ -150,7 +150,6 @@ public class ExtensionCommands {
             Point2D d,
             float speed,
             boolean orient) {
-        if (id.length() == 1) Console.logWarning(id + " is moving!");
         // if(id.contains("neptr")) System.out.println(id + ": (" + p.getX() + "," + p.getY() +") to
         // ("
         // + d.getX() + "," + d.getY() + ") at " + speed);

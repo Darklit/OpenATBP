@@ -877,6 +877,8 @@ public class UserActor extends Actor {
                     if (distance > 0.5) { // to avoid extension command spam
                         startMoveTo(target.getLocation(), false);
                     }
+                } else {
+                    startMoveTo(target.getLocation(), false);
                 }
             }
         } else {

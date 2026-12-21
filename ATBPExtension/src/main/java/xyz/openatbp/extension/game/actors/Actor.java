@@ -700,7 +700,6 @@ public abstract class Actor {
         elapsedMoveTimeMs = (long) (progress * totalMoveTimeMs);
 
         lastSyncedMoveSpeed = getEffectiveMoveSpeed();
-        if (this.actorType == ActorType.PLAYER) Console.logWarning("Resync");
         ExtensionCommands.moveActor(
                 parentExt,
                 room,
@@ -1770,7 +1769,7 @@ public abstract class Actor {
     }
 
     public void basicAttackReset() {
-        attackCooldown = 500;
+        attackCooldown = 0;
     }
 
     public void removeCyclopsHealing() {
