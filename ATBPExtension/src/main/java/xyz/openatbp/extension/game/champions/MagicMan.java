@@ -90,6 +90,10 @@ public class MagicMan extends UserActor {
         }
     }
 
+    public void basicAttackReset() {
+        this.attackCooldown = 500;
+    }
+
     @Override
     public void die(Actor a) {
         super.die(a);

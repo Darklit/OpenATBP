@@ -506,7 +506,6 @@ public abstract class Actor {
         totalMoveTimeMs = 0;
         visualTargetIndex = 0;
         lastSyncedMoveSpeed = -1f;
-        if (this.actorType == ActorType.PLAYER) Console.logWarning("Stop Moving");
         ExtensionCommands.moveActor(
                 parentExt, room, id, location, location, getEffectiveMoveSpeed(), false);
     }
@@ -579,7 +578,6 @@ public abstract class Actor {
     public void teleport(Point2D destination) {
         stopMoving();
         setLocation(destination);
-        if (this.actorType == ActorType.PLAYER) Console.logWarning("Teleport");
         ExtensionCommands.moveActor(parentExt, room, id, location, location, TELEPORT_SPEED, true);
     }
 

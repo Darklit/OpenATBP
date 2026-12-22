@@ -216,6 +216,11 @@ public class FlamePrincess extends UserActor {
     }
 
     @Override
+    public void basicAttackReset() {
+        this.attackCooldown = 500;
+    }
+
+    @Override
     public void useAbility(
             int ability,
             JsonNode spellData,

@@ -329,7 +329,7 @@ public class Lich extends UserActor {
                         RoomHandler rh = parentExt.getRoomHandler(room.getName());
                         PathFinder pf = rh.getPathFinder();
                         Point2D teleportPoint =
-                                pf.getNonObstaclePointOrIntersection(location, eLocation);
+                                pf.getDashPoint(this, new Line2D.Float(location, eLocation));
                         teleport(eLocation);
 
                         if (skully != null) {
@@ -599,9 +599,14 @@ public class Lich extends UserActor {
                         return;
                     }
                     if (!this.withinRange(this.target)
-                            && location.distance(Lich.this.location) > MIN_SKULLY_SEPARATION
+                            && (movePointsToDest == null
+                                    || movePointsToDest.isEmpty()
+                                    || movePointsToDest
+                                                    .get(movePointsToDest.size() - 1)
+                                                    .distance(target.getLocation())
+                                            >= 0.5)
                             && !this.isAutoAttacking) {
-                        startMoveTo(Lich.this.location, false);
+                        startMoveTo(target.getLocation(), false);
                     } else if (this.withinRange(this.target)) {
                         if (!this.isStopped()) this.stopMoving();
                         if (this.canAttack()) this.attack(this.target);
@@ -722,6 +727,7 @@ public class Lich extends UserActor {
             victim.setCharmer(Lich.this);
             victim.getEffectManager()
                     .addState(ActorState.CHARMED, id + "_lich_w_charm", 0, W_CHARM_DURATION);
+            Lich.this.setSkullyTarget(victim);
             destroy();
         }
     }
