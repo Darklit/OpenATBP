@@ -253,7 +253,7 @@ public class UserActor extends Actor {
 
     public void addHit(boolean dotDamage) {
         if (!dotDamage) this.hits++;
-        else this.hits += 0.2d;
+        else this.hits += this.hits == 0 ? 1 : 0.2d;
     }
 
     protected JsonNode getSpellData(int spell) {

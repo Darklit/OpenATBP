@@ -23,8 +23,8 @@ public class FlamePrincess extends UserActor {
 
     private static final int Q_GLOBAL_COOLDOWN = 250;
     private static final double Q_BURST_DMG_RATIO = 0.5;
-    private static final int Q_BURST_RECTANGLE_LENGTH = 4;
-    private static final int Q_BURST_RECTANGLE_WIDTH = 1;
+    private static final int Q_BURST_RECTANGLE_LENGTH = 5;
+    private static final int Q_BURST_RECTANGLE_WIDTH = 2;
 
     public static final int W_POLY_DURATION = 3000;
     private static final int W_CAST_DELAY = 1000;
@@ -564,7 +564,7 @@ public class FlamePrincess extends UserActor {
             double burstDamage = damage * Q_BURST_DMG_RATIO;
 
             List<Actor> nearbyEnemies =
-                    Champion.getEnemyActorsInRadius(handler, team, location, 10f);
+                    Champion.getEnemyActorsInRadius(handler, team, hitPoint, 10f);
 
             for (Actor actor : nearbyEnemies) {
                 if (isNeitherTowerNorAlly(actor)
