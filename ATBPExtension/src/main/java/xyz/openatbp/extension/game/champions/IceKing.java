@@ -547,7 +547,6 @@ public class IceKing extends UserActor {
             double damage = this.attacker.getPlayerStat("attackDamage");
             if (crit) {
                 damage *= 1.25;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(parentExt, attacker, target, (int) damage, "basicAttack")
                     .run();

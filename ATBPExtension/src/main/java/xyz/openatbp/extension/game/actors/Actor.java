@@ -1198,10 +1198,10 @@ public abstract class Actor {
             int gunLevel = ChampionData.getJunkLevel(ua, "junk_2_electrode_gun");
             if (gunLevel > 0) {
                 String desc =
-                        "Abilities grant a stack on hit (3s CD). At 3 stacks, next ability stuns the first champion hit for 0.5/1/1.5/2s.";
+                        "Abilities grant a stack on hit (3s CD). At 5 stacks, next ability stuns the first champion hit for 0.5/1/1.5/2s.";
                 String name = "icon_electrode_gun_";
-                if (ua.eGunStacks == 3) {
-                    int stunDuration = 500 * gunLevel;
+                if (ua.eGunStacks == 4) {
+                    int stunDuration = 250 * gunLevel;
 
                     String stateId = attacker.getId() + "electrode_gun_stun";
                     effectManager.addState(ActorState.STUNNED, stateId, 0, stunDuration);
@@ -1241,7 +1241,7 @@ public abstract class Actor {
 
                     ua.eGunStacks++;
 
-                    int duration = ua.eGunStacks != 3 ? E_GUN_STACK_CD : 0;
+                    int duration = ua.eGunStacks != 4 ? E_GUN_STACK_CD : 0;
 
                     ExtensionCommands.addStatusIcon(
                             ua.getParentExt(),
@@ -1251,7 +1251,7 @@ public abstract class Actor {
                             name + ua.eGunStacks,
                             duration);
 
-                    if (ua.eGunStacks == 3) {
+                    if (ua.eGunStacks == 4) {
                         ExtensionCommands.createActorFX(
                                 ua.parentExt,
                                 ua.room,

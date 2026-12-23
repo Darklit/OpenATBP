@@ -571,7 +571,6 @@ public class BMO extends UserActor {
             double damage = BMO.this.getPlayerStat("attackDamage");
             if (crit) {
                 damage *= 1.25;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(
                             parentExt, BMO.this, this.target, (int) damage, "basicAttack")

@@ -649,7 +649,6 @@ public class Finn extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (this.crit) {
                 damage *= 1.25;
-                damage = handleGrassSwordProc(damage);
             }
             if (target.getActorType() != ActorType.TOWER && target.getActorType() != ActorType.BASE)
                 damage = handlePassive(target, damage);

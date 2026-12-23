@@ -34,7 +34,6 @@ public class UserActor extends Actor {
     public static final int DAMAGE_PER_LIGHTNING_POINT = 55;
     public static final int CDR_PER_ROBE_POINT = 10;
     public static final int SAI_PROC_COOLDOWN = 3000;
-    public static final double GRASS_CRIT_INCREASE = 1.25d;
     public static final double SPEED_BOOST_PER_ROBO_STACK = 0.05;
     public static final double ROBO_SLOW_VALUE = 0.2;
     public static final int ROBO_SLOW_DURATION = 2000;
@@ -47,7 +46,7 @@ public class UserActor extends Actor {
     public static final int RESPAWN_SPEED_BOOST_MS = 5000;
     public static final int MAGIC_CUBE_CD = 6000;
     public static final int MAGIC_CUBE_DEBUFF_DURATION = 5000;
-    public static final int E_GUN_STACK_CD = 3000;
+    public static final int E_GUN_STACK_CD = 5000;
     public static final int GROB_DEVICE_SHIELD_CD = 90000;
     public static final int NIGHT_SWORD_INVIS_DUR = 2000;
 
@@ -84,8 +83,8 @@ public class UserActor extends Actor {
     protected int lichHandStacks = 0;
     protected long lastAuto = -1;
     protected long lastSpell = -1;
-    protected int fightKingStacks = 0;
-    protected int cosmicStacks = 0;
+    protected long fightKingExpiration = -1;
+    protected long cosmicExpiration = -1;
     private boolean flameCloakEffectActivated = false;
     protected boolean hasGlassesPoint = false;
     protected Long lastSaiProcTime = 0L;
@@ -275,7 +274,7 @@ public class UserActor extends Actor {
 
     public void resetFightKingStacks() {
         Console.debugLog("Reset fight king stack");
-        this.fightKingStacks = 0;
+        this.fightKingExpiration = -1;
         ExtensionCommands.removeStatusIcon(this.parentExt, this.player, "fight_king_icon");
     }
 
@@ -359,8 +358,9 @@ public class UserActor extends Actor {
                 UserActor ua = (UserActor) a;
 
                 if (type == AttackType.SPELL
-                        && ChampionData.getJunkLevel(ua, "junk_1_fight_king_sword") > 0) {
-                    newDamage += 15 * fightKingStacks;
+                        && ChampionData.getJunkLevel(ua, "junk_1_fight_king_sword") > 0
+                        && fightKingExpiration != -1) {
+                    newDamage *= 1.25;
                     ua.resetFightKingStacks();
                 }
                 if (ChampionData.getJunkLevel(ua, "junk_2_peppermint_tank") > 0
@@ -444,10 +444,6 @@ public class UserActor extends Actor {
         return this.attackCooldown;
     }
 
-    public double handleGrassSwordProc(double damage) { // TODO: Add indicator or something
-        return damage * GRASS_CRIT_INCREASE;
-    }
-
     @Override
     public void attack(Actor a) {
         if (this.attackCooldown == 0) {
@@ -471,7 +467,6 @@ public class UserActor extends Actor {
             double damage = this.getPlayerStat("attackDamage");
             if (crit) {
                 damage *= this.getPlayerStat("criticalDamage");
-                damage = this.handleGrassSwordProc(damage);
             }
             Champion.DelayedAttack delayedAttack =
                     new Champion.DelayedAttack(parentExt, this, a, (int) damage, "basicAttack");
@@ -941,13 +936,10 @@ public class UserActor extends Actor {
                 }
             }
 
-            if (this.fightKingStacks > 0
-                    && System.currentTimeMillis() - this.lastAuto
-                            >= ChampionData.getCustomJunkStat(this, "junk_1_fight_king_sword"))
+            if (this.fightKingExpiration != -1
+                    && System.currentTimeMillis() >= this.fightKingExpiration)
                 this.resetFightKingStacks();
-            if (this.cosmicStacks > 0
-                    && System.currentTimeMillis() - this.lastSpell
-                            >= ChampionData.getCustomJunkStat(this, "junk_2_cosmic_gauntlet"))
+            if (this.cosmicExpiration != -1 && System.currentTimeMillis() >= this.cosmicExpiration)
                 this.resetCosmicStacks();
 
             if (this.canRegenHealth()) {
@@ -1183,10 +1175,6 @@ public class UserActor extends Actor {
                 false,
                 false,
                 this.team);
-    }
-
-    public boolean enhanceCrit() {
-        return this.hasBackpackItem("junk_1_grass_sword") && this.getStat("sp_category1") > 0;
     }
 
     private Point2D getRespawnPoint() {
@@ -1564,7 +1552,7 @@ public class UserActor extends Actor {
     public void setLastAuto() {
         this.lastAuto = System.currentTimeMillis();
         if (ChampionData.getJunkLevel(this, "junk_1_fight_king_sword") > 0) {
-            if (this.fightKingStacks > 0)
+            if (this.fightKingExpiration != -1)
                 ExtensionCommands.removeStatusIcon(this.parentExt, this.player, "fight_king_icon");
             ExtensionCommands.addStatusIcon(
                     this.parentExt,
@@ -1573,17 +1561,25 @@ public class UserActor extends Actor {
                     "Your next ability is enhanced!",
                     "junk_1_fight_king_sword",
                     (int) ChampionData.getCustomJunkStat(this, "junk_1_fight_king_sword"));
-            this.fightKingStacks++;
+            this.fightKingExpiration =
+                    (long)
+                            (System.currentTimeMillis()
+                                    + ChampionData.getCustomJunkStat(
+                                            this, "junk_1_fight_king_sword"));
         }
     }
 
     public void setLastSpell() {
         this.lastSpell = System.currentTimeMillis();
         if (ChampionData.getJunkLevel(this, "junk_2_cosmic_gauntlet") > 0) {
-            if (this.cosmicStacks > 0)
+            if (this.cosmicExpiration != -1)
                 ExtensionCommands.removeStatusIcon(
                         this.parentExt, this.player, "cosmic_gauntlet_icon");
-            this.cosmicStacks++;
+            this.cosmicExpiration =
+                    (long)
+                            (System.currentTimeMillis()
+                                    + ChampionData.getCustomJunkStat(
+                                            this, "junk_2_cosmic_gauntlet"));
             ExtensionCommands.addStatusIcon(
                     this.parentExt,
                     this.player,
@@ -1594,12 +1590,12 @@ public class UserActor extends Actor {
         }
     }
 
-    public int getCosmicStacks() {
-        return this.cosmicStacks;
+    public boolean hasCosmicPower() {
+        return System.currentTimeMillis() < this.cosmicExpiration;
     }
 
     public void resetCosmicStacks() {
-        this.cosmicStacks = 0;
+        this.cosmicExpiration = -1;
         ExtensionCommands.removeStatusIcon(this.parentExt, this.player, "cosmic_gauntlet_icon");
     }
 

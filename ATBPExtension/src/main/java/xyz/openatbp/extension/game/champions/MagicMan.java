@@ -533,7 +533,6 @@ public class MagicMan extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (crit) {
                 damage *= CRIT_DAMAGE_RATIO;
-                damage = handleGrassSwordProc(damage);
             }
             new Champion.DelayedAttack(
                             parentExt, MagicMan.this, target, (int) damage, "basicAttack")

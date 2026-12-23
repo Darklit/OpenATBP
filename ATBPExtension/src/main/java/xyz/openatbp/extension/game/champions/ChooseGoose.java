@@ -808,7 +808,6 @@ public class ChooseGoose extends UserActor {
             double damage = getPlayerStat("attackDamage");
             if (this.crit) {
                 damage *= 2;
-                damage = handleGrassSwordProc(damage);
             }
             if (qActive) {
                 String[] qHitSounds = {
